@@ -40,7 +40,7 @@ class BBSCrawler:
             previous_number = await self._get_previous_page_number()
 
             # step 2: 爬取帖子列表
-            note_items = await self._client_note_list(previous_number)
+            note_items = await self._crawl_note_list(previous_number)
 
             # step 3: 爬取帖子详细
             await self._crawl_note_details(note_items)
@@ -70,6 +70,7 @@ class BBSCrawler:
         """爬取帖子列表"""
         logger.info(f"开始爬取帖子列表...")
         all_notes: List[NoteItem] = []
+        success_pages = 0
         start_page = previous_number + 1
         end_page = start_page - settings.first_n_page
 
@@ -81,6 +82,7 @@ class BBSCrawler:
                 response = await self.client.get(url)
                 notes = self.parser.parse_note_list(response.text)
                 all_notes.extend(notes)
+                success_pages += 1
 
                 logger.info(f"第 {page_num} 页获取{len(notes)}个帖子")
 
@@ -91,7 +93,7 @@ class BBSCrawler:
                 logger.warning(f"第 {page_num} 页爬取失败：{e}")
                 continue
 
-        self.result.total_pages = settings.first_n_page
+        self.result.total_pages = success_pages
         self.result.total_notes = len(all_notes)
         logger.info(f"帖子列表爬取完成, 共 {len(all_notes)} 个帖子")
 

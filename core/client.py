@@ -57,10 +57,13 @@ class CrawlerClient:
             self._client = None
             logger.debug("HTTP 客户端已关闭")
 
+    # get 方法内部会把 httpx 的异常转成自定义异常，
+    # 所以 tenacity 要按自定义异常来判断是否重试
     @retry(
-        stop=stop_after_attempt(3),
+        stop=stop_after_attempt(settings.max_retries),
         wait=wait_exponential(multiplier=1, max=10),
-        retry=retry_if_exception_type((httpx.TimeoutException, httpx.ConnectError))
+        retry=retry_if_exception_type((httpx.TimeoutException, httpx.ConnectError)),
+        reraise=True,
     )
     async def get(self, url: str, **kwargs) -> httpx.Response:
         """

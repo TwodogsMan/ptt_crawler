@@ -6,10 +6,10 @@ import json
 import os
 from loguru import logger
 
-from config.logger import setup_logger
-from config.settings import settings
-from crawler.ptt_crawler import BBSCrawler
-from exceptions.crawler_exceptions import CrawlerException
+from ptt_crawler.config.logger import setup_logger
+from ptt_crawler.config.settings import settings
+from ptt_crawler.crawler.ptt_crawler import BBSCrawler
+from ptt_crawler.exceptions.crawler_exceptions import CrawlerException
 
 
 async def main():
@@ -39,7 +39,7 @@ async def main():
         with open(output_file, "w", encoding="utf-8") as f:
             json.dump(result.model_dump(), f, ensure_ascii=False, indent=2)
 
-        logger.info(f"结果以保存到: {output_file}")
+        logger.info(f"结果已保存到: {output_file}")
 
         # 输出统计
         logger.info("=" * 50)
@@ -70,7 +70,7 @@ def run():
     except KeyboardInterrupt:
         logger.info("用户中断程序")
     except Exception as e:
-        logger.critical(f"程序1异常退出: {e}")
+        logger.critical(f"程序异常退出: {e}")
         exit(1)
 
 
